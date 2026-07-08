@@ -1,0 +1,69 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum status {
+  PENDING
+  COMPLETED
+  FAILED
+}
+
+model users {
+  user_id     Int          @id @default(autoincrement())
+  username    String
+  email       String       @unique
+  password    String
+  created     DateTime     @default(now())
+  updated     DateTime     @default(now())
+  generations generation[]
+}
+
+model categories {
+  category_id Int      @id @default(autoincrement())
+  title       String
+  slug        String
+  thumbnail   String
+  created     DateTime @default(now())
+  updated     DateTime @default(now())
+  styles      style[]
+}
+
+model style {
+  style_id     Int      @id @default(autoincrement())
+  category_id  Int
+  title        String
+  sample_image String
+  prompt       String
+  created      DateTime @default(now())
+  updated      DateTime @updatedAt
+
+  category categories @relation(fields: [category_id], references: [category_id], onDelete: Cascade)
+
+  generations generation[]
+}
+
+model generation {
+  generation_id  Int      @id @default(autoincrement())
+  user_id        Int
+  style_id       Int
+  originalImage  String
+  generatedImage String
+  status         status
+  created        DateTime @default(now())
+  updated        DateTime @updatedAt
+
+  style style @relation(fields: [style_id], references: [style_id], onDelete: Cascade)
+
+  // Assuming you have a User model
+  user users @relation(fields: [user_id], references: [user_id], onDelete: Cascade)
+}
