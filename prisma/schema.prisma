@@ -26,6 +26,7 @@ model users {
   created     DateTime     @default(now())
   updated     DateTime     @default(now())
   generations generation[]
+  favourites  favourites[]
 }
 
 model categories {
@@ -50,6 +51,7 @@ model style {
   category categories @relation(fields: [category_id], references: [category_id], onDelete: Cascade)
 
   generations generation[]
+  favourites  favourites[]
 }
 
 model generation {
@@ -65,5 +67,15 @@ model generation {
   style style @relation(fields: [style_id], references: [style_id], onDelete: Cascade)
 
   // Assuming you have a User model
+  user users @relation(fields: [user_id], references: [user_id], onDelete: Cascade)
+}
+
+model favourites {
+  favourite_id Int @id @default(autoincrement())
+  style_id     Int
+  user_id      Int
+
+  style style @relation(fields: [style_id], references: [style_id], onDelete: Cascade)
+
   user users @relation(fields: [user_id], references: [user_id], onDelete: Cascade)
 }
